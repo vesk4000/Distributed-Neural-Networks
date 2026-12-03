@@ -11,14 +11,24 @@ git clone <this-repo>
 cd distributed-neural-networks
 
 # 2. Build (login node)
-module load 2026 gpu nvhpc
-xmake build
+module load 2026 gpu nvhpc cmake
+./scripts/build.sh release 70   # V100 (sm_70)
+# or
+./scripts/build.sh release 80   # A100 (sm_80)
+# or both:
+./scripts/build.sh release "70;80"
 
 # 3. Submit job (2 GPUs on 1 node)
 ./scripts/submit.sh singlenode
 
 # 4. Check output
 cat logs/singlenode_<jobid>.out
+```
+
+## Build Script Options
+```bash
+./scripts/build.sh [debug|release] [arch]
+# arch: 70 (V100), 80 (A100), "70;80" (both)
 ```
 
 ## Expected Output
@@ -37,7 +47,7 @@ cat logs/singlenode_<jobid>.out
 | `NCCL_P2P_DISABLE=1` | Required | GPUs on different NUMA sockets |
 | `srun --mpi=pmix` | Required | Proper MPI launch via SLURM |
 | `module load nvhpc` | Recommended | CUDA + MPI + NCCL in one |
-| `sm_70` / `sm_80` | V100 / A100 | Set in xmake or `CUDAARCHS` env |
+| `sm_70` / `sm_80` | V100 / A100 | Set via `-DCMAKE_CUDA_ARCHITECTURES` |
 
 ## Education Account Limits
 - Max 64 cores / 2 GPUs per job
