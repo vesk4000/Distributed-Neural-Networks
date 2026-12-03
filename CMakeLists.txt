@@ -44,11 +44,10 @@ endif()
 message(STATUS "NCCL include: ${NCCL_INCLUDE_DIR}")
 message(STATUS "NCCL library: ${NCCL_LIBRARY}")
 
-# Executable
+# Executable - note: nccl_utils.h is header-only, not a .cu file
 add_executable(distributed_matmul
     src/main.cu
     src/matrix_mul.cu
-    src/nccl_utils.cu
     src/mpi_utils.cpp
     src/verify.cpp
 )
