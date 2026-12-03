@@ -5,10 +5,10 @@
 cmake_minimum_required(VERSION 3.20)
 project(distributed_matmul LANGUAGES CXX CUDA)
 
-# C++23 and CUDA standards
-set(CMAKE_CXX_STANDARD 23)
+# C++20 (NVHPC nvcc doesn't support C++23 yet)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CUDA_STANDARD 23)
+set(CMAKE_CUDA_STANDARD 20)
 set(CMAKE_CUDA_STANDARD_REQUIRED ON)
 
 # Default architectures: V100 (sm_70) and A100 (sm_80)
@@ -60,10 +60,10 @@ target_compile_options(distributed_matmul PRIVATE
     $<$<COMPILE_LANGUAGE:CUDA>:-lineinfo -use_fast_math>
 )
 
-# Link libraries
+# Link libraries - use raw library names for NVHPC
 target_link_libraries(distributed_matmul PRIVATE
     MPI::MPI_CXX
-    CUDA::cudart
+    cudart
     ${NCCL_LIBRARY}
 )
 
