@@ -1,0 +1,8 @@
+build/
+.xmake/
+*.log
+*.out
+*.err
+logs/
+*.swp
+*~
