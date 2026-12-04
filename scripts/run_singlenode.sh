@@ -22,7 +22,7 @@ export NCCL_SHM_DISABLE=1
 export NCCL_SOCKET_IFNAME=ib0
 export NCCL_DEBUG=WARN
 
-# MPI Configuration for NVHPC OpenMPI on SLURM
+# MPI Configuration for NVHPC OpenMPI
 export OMPI_MCA_plm=rsh
 export OMPI_MCA_btl=vader,tcp,self
 export OMPI_MCA_btl_vader_single_copy_mechanism=none
@@ -41,7 +41,7 @@ echo "Binary: $BINARY"
 ls -la $BINARY
 nvidia-smi
 
-# Try srun without --mpi=pmix (NVHPC OpenMPI often works better without it)
-srun --export=ALL $BINARY
+# Use mpirun (works better than srun with NVHPC OpenMPI)
+mpirun -n $SLURM_NTASKS --export-all $BINARY
 
 echo "=== Job finished at $(date) ==="

@@ -16,16 +16,18 @@ module purge
 module load 2026 gpu
 module load nvhpc
 
-# MPI Debug Configuration
+# NCCL Configuration (CRITICAL for DelftBlue NUMA topology)
+export NCCL_P2P_DISABLE=1
+export NCCL_SHM_DISABLE=1
+export NCCL_SOCKET_IFNAME=ib0
+export NCCL_DEBUG=WARN
+
+# MPI Configuration for NVHPC OpenMPI on SLURM
 export OMPI_MCA_plm=rsh
 export OMPI_MCA_btl=vader,tcp,self
 export OMPI_MCA_btl_vader_single_copy_mechanism=none
 export OMPI_MCA_opal_warn_on_missing_libcuda=0
 export PMIX_MCA_gds=hash
-export OMPI_MCA_orte_debug=1
-export OMPI_MCA_orte_debug_daemons=1
-export OMPI_MCA_orte_debug_daemons_file=/tmp/orte-debug-%d.txt
-export OPAL_OUTPUT=1
 
 # Binary path
 BINARY="${SLURM_SUBMIT_DIR}/build/bin/distributed_matmul"
@@ -57,7 +59,7 @@ echo "=== Test 4: Check binary dependencies ==="
 ldd $BINARY
 
 echo ""
-echo "=== Test 5: Run binary with mpirun ==="
+echo "=== Test 5: Run binary with mpirun (WITH NCCL SETTINGS) ==="
 mpirun -n 2 $BINARY 2>&1 || echo "mpirun failed with exit code $?"
 
 echo ""
