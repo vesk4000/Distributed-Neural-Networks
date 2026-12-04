@@ -11,8 +11,11 @@ case $MODE in
     multinode)
         sbatch scripts/run_multinode.sh
         ;;
+    diagnose)
+        sbatch scripts/run_diagnose.sh
+        ;;
     *)
-        echo "Usage: $0 [singlenode|multinode]"
+        echo "Usage: $0 [singlenode|multinode|diagnose]"
         exit 1
         ;;
 esac
