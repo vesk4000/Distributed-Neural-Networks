@@ -48,21 +48,10 @@ nvidia-smi
 echo "=== Network interfaces ==="
 ip link show
 
-# Use mpirun with explicit env export
-mpirun -n $SLURM_NTASKS \
-    -x NCCL_DEBUG \
-    -x NCCL_DEBUG_SUBSYS \
-    -x NCCL_P2P_DISABLE \
-    -x NCCL_SHM_DISABLE \
-    -x NCCL_SOCKET_IFNAME \
-    -x NCCL_IB_DISABLE \
-    -x OMPI_MCA_plm \
-    -x OMPI_MCA_btl \
-    -x OMPI_MCA_btl_vader_single_copy_mechanism \
-    -x OMPI_MCA_opal_warn_on_missing_libcuda \
-    -x PMIX_MCA_gds \
-    -x OMPI_MCA_opal_debug \
-    -x OMPI_MCA_orte_debug \
+# Use srun for multi-node (SLURM handles cross-node process launch)
+# srun with --mpi=pmix or let it auto-detect
+srun --export=ALL \
+    --mpi=pmix \
     $BINARY
 
 echo "=== Job finished at $(date) ==="
