@@ -48,10 +48,31 @@ nvidia-smi
 echo "=== Network interfaces ==="
 ip link show
 
-# Use srun for multi-node (SLURM handles cross-node process launch)
-# srun with --mpi=pmix or let it auto-detect
-srun --export=ALL \
-    --mpi=pmix \
+# Generate hostfile from SLURM nodelist
+HOSTFILE="/tmp/hostfile_${SLURM_JOB_ID}"
+scontrol show hostnames $SLURM_NODELIST > $HOSTFILE
+echo "=== Hostfile ==="
+cat $HOSTFILE
+
+# Use srun to launch mpirun with the hostfile
+# srun launches one process on the first node, which then uses mpirun to spawn across all nodes
+srun -n 1 -N 1 mpirun -n $SLURM_NTASKS \
+    -hostfile $HOSTFILE \
+    -x NCCL_DEBUG \
+    -x NCCL_DEBUG_SUBSYS \
+    -x NCCL_P2P_DISABLE \
+    -x NCCL_SHM_DISABLE \
+    -x NCCL_SOCKET_IFNAME \
+    -x NCCL_IB_DISABLE \
+    -x OMPI_MCA_plm \
+    -x OMPI_MCA_btl \
+    -x OMPI_MCA_btl_vader_single_copy_mechanism \
+    -x OMPI_MCA_opal_warn_on_missing_libcuda \
+    -x PMIX_MCA_gds \
+    -x OMPI_MCA_opal_debug \
+    -x OMPI_MCA_orte_debug \
     $BINARY
+
+rm -f $HOSTFILE
 
 echo "=== Job finished at $(date) ==="
