@@ -8,7 +8,7 @@
 #include "mpi_utils.h"
 #include "nccl_utils.h"
 #include "matrix_mul.h"
-#include "verify.cpp"
+#include "verify.h"
 
 #define CUDA_CHECK(call) do { \
     cudaError_t err = call; \
