@@ -42,6 +42,17 @@ ls -la $BINARY
 nvidia-smi
 
 # Use mpirun (works better than srun with NVHPC OpenMPI)
-mpirun -n $SLURM_NTASKS --export-all $BINARY
+# mpirun inherits environment by default; export key vars explicitly
+mpirun -n $SLURM_NTASKS \
+    -x NCCL_P2P_DISABLE \
+    -x NCCL_SHM_DISABLE \
+    -x NCCL_SOCKET_IFNAME \
+    -x NCCL_DEBUG \
+    -x OMPI_MCA_plm \
+    -x OMPI_MCA_btl \
+    -x OMPI_MCA_btl_vader_single_copy_mechanism \
+    -x OMPI_MCA_opal_warn_on_missing_libcuda \
+    -x PMIX_MCA_gds \
+    $BINARY
 
 echo "=== Job finished at $(date) ==="
