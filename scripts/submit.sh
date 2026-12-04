@@ -1,21 +1,16 @@
 #!/bin/bash
 set -euo pipefail
 
-MODE=${1:-singlenode}
+MODE=${1:-run}
 mkdir -p logs
 
 case $MODE in
-    singlenode)
-        sbatch scripts/run_singlenode.sh
-        ;;
-    multinode)
-        sbatch scripts/run_multinode.sh
-        ;;
-    diagnose)
-        sbatch scripts/run_diagnose.sh
+    run)
+        sbatch scripts/run.sh
         ;;
     *)
-        echo "Usage: $0 [singlenode|multinode|diagnose]"
+        echo "Usage: $0 [run]"
+        echo "  run  - 2 GPUs on 1 node (education account limit)"
         exit 1
         ;;
 esac
