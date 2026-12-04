@@ -22,7 +22,14 @@ export NCCL_SHM_DISABLE=1
 export NCCL_SOCKET_IFNAME=ib0
 export NCCL_DEBUG=WARN
 
-# Binary path - use SLURM_SUBMIT_DIR (directory where sbatch was run)
+# MPI Configuration for NVHPC OpenMPI on SLURM
+export OMPI_MCA_plm=rsh
+export OMPI_MCA_btl=vader,tcp,self
+export OMPI_MCA_btl_vader_single_copy_mechanism=none
+export OMPI_MCA_opal_warn_on_missing_libcuda=0
+export PMIX_MCA_gds=hash
+
+# Binary path
 BINARY="${SLURM_SUBMIT_DIR}/build/bin/distributed_matmul"
 
 echo "=== Job started on $(hostname) at $(date) ==="
@@ -34,10 +41,7 @@ echo "Binary: $BINARY"
 ls -la $BINARY
 nvidia-smi
 
-# MPI launch with debugging
-export OMPI_MCA_opal_warn_on_missing_libcuda=0
-export OMPI_MCA_btl_vader_single_copy_mechanism=none
-
-srun --mpi=pmix --export=ALL $BINARY
+# Try srun without --mpi=pmix (NVHPC OpenMPI often works better without it)
+srun --export=ALL $BINARY
 
 echo "=== Job finished at $(date) ==="
