@@ -22,15 +22,22 @@ export NCCL_SHM_DISABLE=1
 export NCCL_SOCKET_IFNAME=ib0
 export NCCL_DEBUG=WARN
 
-# Binary path (adjust if needed)
-BINARY=./build/bin/distributed_matmul
+# Binary path - use absolute path
+REPO_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+BINARY="${REPO_DIR}/build/bin/distributed_matmul"
 
 echo "=== Job started on $(hostname) at $(date) ==="
 echo "SLURM_JOB_ID: $SLURM_JOB_ID"
 echo "SLURM_NTASKS: $SLURM_NTASKS"
 echo "SLURM_NODELIST: $SLURM_NODELIST"
+echo "Binary: $BINARY"
+ls -la $BINARY
 nvidia-smi
 
-srun --mpi=pmix $BINARY
+# MPI launch with debugging
+export OMPI_MCA_opal_warn_on_missing_libcuda=0
+export OMPI_MCA_btl_vader_single_copy_mechanism=none
+
+srun --mpi=pmix --export=ALL $BINARY
 
 echo "=== Job finished at $(date) ==="
