@@ -22,14 +22,14 @@ export NCCL_SHM_DISABLE=1
 export NCCL_SOCKET_IFNAME=ib0
 export NCCL_DEBUG=WARN
 
-# Binary path - use absolute path
-REPO_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-BINARY="${REPO_DIR}/build/bin/distributed_matmul"
+# Binary path - use SLURM_SUBMIT_DIR (directory where sbatch was run)
+BINARY="${SLURM_SUBMIT_DIR}/build/bin/distributed_matmul"
 
 echo "=== Job started on $(hostname) at $(date) ==="
 echo "SLURM_JOB_ID: $SLURM_JOB_ID"
 echo "SLURM_NTASKS: $SLURM_NTASKS"
 echo "SLURM_NODELIST: $SLURM_NODELIST"
+echo "SLURM_SUBMIT_DIR: $SLURM_SUBMIT_DIR"
 echo "Binary: $BINARY"
 ls -la $BINARY
 nvidia-smi
